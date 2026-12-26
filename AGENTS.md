@@ -23,6 +23,7 @@ Use the repository skill at `.agents/skills/system-design-study/SKILL.md` for al
 - Update the same HTML file throughout the conversation, whenever a substantive answer, correction, example, decision, diagram or code change emerges. Save before finishing each substantive response; do not wait for permission for ordinary lesson updates.
 - Keep explanations in chat as well as in the file. The user should be able to read the entire lesson in chat or in the HTML document, rather than being sent to a file instead of an explanation.
 - Keep notes a curated learning resource, not a transcript. Clearly distinguish my attempts from corrections and interview-ready answers. Keep accepted choices, diagrams and code consistent. Mark unfinished sections and tests honestly. Update the current checkpoint after each learning step.
+- Root `index.html` is the study index linking every LLD and HLD topic HTML file. Whenever a topic HTML file is created, deleted, renamed or its title/status changes, update `index.html` in the same change (add, remove or edit the entry under the LLD or HLD section, and remove the "No HLD topics yet" placeholder once the first HLD topic is added).
 - Use fictional example identifiers. Do not put secrets, tokens, real personal identifiers, or sensitive data in study notes. Do not modify unrelated topics, publish, commit, or push without my request.
 
 ## Interactive and responsive reading experience

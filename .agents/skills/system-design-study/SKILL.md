@@ -47,4 +47,5 @@ When the same problem appears in LLD and HLD rounds, explain what changes in the
 - Verify controls, reset, backward/forward states, responsive layout and links when browser tooling is available. Check HTML/JS syntax and actually execute Python/tests when feasible. Report unavailable verification; do not claim unperformed tests.
 - Cite credible sources for explicitly requested verification and current or uncertain claims; distinguish known facts and assumptions.
 - At completion provide an interview-ready summary, common follow-ups and brief model answers, likely traps and untested/out-of-scope items. Record weak areas for future revision.
+- Index sync: when a topic HTML file is created or deleted (or its title/status changes), update the root `index.html` in the same change so it links to every topic under the correct LLD or HLD section. Never leave an orphaned or missing link.
 - Save updated HTML before replying; identify the relative path and describe changes. Do not alter unrelated topics or publish/push/commit without permission.
