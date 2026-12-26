@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Parking lot low-level design study notes and interactive walkthrough.">
+<title>Parking Lot System · LLD Study Notes</title>
+<style>
+:root{color-scheme:dark;--bg:#111720;--surface:#1a2330;--text:#eef2f7;--muted:#b1bdcc;--border:#3c495b;--accent:#8bb9ff;--accent-bg:#233b60;--free:#8ce3af;--free-bg:#173b2b;--assigned:#a6c9ff;--assigned-bg:#223b62;--busy:#c5ceda;--busy-bg:#303b49;--shadow:none}
+:root[data-theme="light"]{color-scheme:light;--bg:#f6f8fa;--surface:#fff;--text:#192331;--muted:#536174;--border:#d6dee7;--accent:#185bc5;--accent-bg:#eaf2ff;--free:#087746;--free-bg:#e6f6ec;--assigned:#1454b2;--assigned-bg:#e9f1ff;--busy:#4f5e70;--busy-bg:#edf1f5;--shadow:0 3px 16px #1923310b}
+*,*::before,*::after{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.62 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}main{max-width:920px;margin:auto;padding:clamp(16px,4vw,38px)}header{padding:22px 0 12px}h1{font-size:clamp(2rem,5vw,3rem);line-height:1.12;letter-spacing:-.04em;margin:8px 0 12px}h2{font-size:clamp(1.3rem,3vw,1.65rem);line-height:1.23;margin:0 0 16px}h3{font-size:1.12rem;line-height:1.35;margin:24px 0 8px}p{margin:9px 0}li+li{margin-top:5px}ul,ol{padding-left:1.45rem}a{color:var(--accent);text-underline-offset:3px;overflow-wrap:anywhere}section,nav{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:clamp(16px,3vw,26px);margin:16px 0;box-shadow:var(--shadow);min-width:0}section{scroll-margin-top:12px}.muted{color:var(--muted)}.eyebrow{letter-spacing:.07em;text-transform:uppercase;color:var(--muted);font-size:.78rem;font-weight:750}.status{display:inline-block;background:var(--accent-bg);color:var(--accent);padding:4px 12px;border-radius:20px;font-size:.85rem;font-weight:650}.contents{display:flex;flex-wrap:wrap;gap:8px 20px;padding-left:1.2rem;margin:0}.qa{padding:13px 16px;border-left:4px solid var(--accent);background:var(--accent-bg);border-radius:0 10px 10px 0;margin:14px 0}.qa p{margin:7px 0}.simulation{border:1px solid var(--border);border-radius:14px;padding:clamp(12px,3vw,22px);margin:20px 0}.simhead,.toolbar,.summary{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.simhead h3{margin:0}.step{font-variant-numeric:tabular-nums;font-size:.9rem;color:var(--muted)}.vehicle{display:flex;align-items:center;justify-content:center;gap:12px;background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:14px;margin:14px 0 8px;text-align:center}.vehicle svg{width:40px;height:30px;flex:none}.arr{color:var(--muted);font-weight:700;text-align:center;margin:0 auto 8px}.slots{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}.slot{min-width:0;border:1px solid currentColor;border-radius:10px;text-align:center;padding:10px 3px;line-height:1.25}.slot .id{font-size:.88rem;font-weight:700}.slot .symbol{font-size:1.35rem;line-height:1.6}.slot small{display:block;font-size:.72rem;overflow-wrap:anywhere}.slot.free{color:var(--free);background:var(--free-bg)}.slot.occupied{color:var(--busy);background:var(--busy-bg);border-color:var(--border)}.slot.assigned{color:var(--assigned);background:var(--assigned-bg);outline:2px solid currentColor;outline-offset:-2px}.summary{font-size:.88rem;margin:11px 0}.summary b{font-variant-numeric:tabular-nums}.explain{background:var(--bg);border-radius:10px;padding:14px;margin:12px 0}.explain p{margin:5px 0}.ticket{margin:12px 0;border:1px dashed var(--accent);padding:14px;border-radius:10px;background:var(--accent-bg);overflow-wrap:anywhere}.ticket[hidden]{display:none}.toolbar button{border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:.96rem;line-height:1.2;font-weight:650;padding:12px 15px;border-radius:9px;min-height:44px;cursor:pointer}.toolbar button.primary{background:var(--accent);color:var(--surface);border-color:var(--accent)}.toolbar button:disabled{opacity:.48;cursor:not-allowed}.toolbar button:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:3px}.toolbar .right{display:flex;gap:8px;flex-wrap:wrap}.diagram{display:flex;flex-direction:column;align-items:center;gap:8px;margin:18px 0}.node{width:min(100%,395px);border:1px solid var(--border);border-radius:10px;background:var(--bg);padding:12px;text-align:center;font-weight:650}.node.question{border-color:var(--accent);background:var(--accent-bg)}.branch{display:grid;grid-template-columns:1fr 1fr;gap:14px;width:100%;max-width:650px}.branch .path{display:flex;flex-direction:column;align-items:center;gap:8px;min-width:0}.branch .path .node{font-size:.93rem}.scroll{max-width:100%;overflow:auto;border:1px solid var(--border);border-radius:10px}table{border-collapse:collapse;width:100%;font-size:.93rem}td,th{text-align:left;vertical-align:top;padding:11px;border-bottom:1px solid var(--border);overflow-wrap:anywhere}th{background:var(--bg)}tr:last-child td{border-bottom:0}.callout{border:1px solid var(--border);border-radius:10px;padding:14px;background:var(--bg)}footer{color:var(--muted);font-size:.85rem;margin:24px 0 8px}.sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}@media(max-width:430px){main{padding:12px}section,nav{padding:16px 13px}.slots{grid-template-columns:repeat(2,minmax(0,1fr))}.branch{grid-template-columns:1fr}.branch .path{padding:9px;border:1px solid var(--border);border-radius:10px}.toolbar{gap:8px}.toolbar button{padding:10px 12px}.contents{display:block}.contents li+li{margin-top:6px}.vehicle{font-size:.95rem}.summary{justify-content:flex-start;gap:12px}td,th{padding:8px}}@media print{.toolbar,nav{display:none}body{background:white;color:black}section{box-shadow:none;break-inside:avoid}}
+header{position:relative;padding-right:60px}.theme-toggle{position:absolute;top:20px;right:0;display:grid;place-items:center;width:46px;height:46px;border:1px solid var(--border);border-radius:12px;background:var(--surface);color:var(--text);cursor:pointer;box-shadow:var(--shadow)}.theme-toggle svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.theme-toggle:hover{background:var(--accent-bg);color:var(--accent)}.theme-toggle:focus-visible{outline:3px solid var(--accent);outline-offset:3px}.theme-toggle .moon{display:none}:root[data-theme="light"] .theme-toggle .sun{display:none}:root[data-theme="light"] .theme-toggle .moon{display:block}@media(max-width:430px){header{padding-right:56px}.theme-toggle{width:44px;height:44px}}@media print{.theme-toggle{display:none}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<button type="button" class="theme-toggle" id="theme-toggle" aria-label="Switch to light mode" title="Switch to light mode">
+<svg class="sun" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+<svg class="moon" aria-hidden="true" viewBox="0 0 24 24"><path d="M20.9 13.4a9 9 0 0 1-10.3-10.3A9 9 0 1 0 20.9 13.4Z"/></svg>
+</button>
+<div class="eyebrow">Low-level design · 01</div>
+<h1>Parking Lot System</h1>
+<p><span class="status">In progress</span> <span class="muted">Requirements and spot tracking discussed; object-oriented modeling is next.</span></p>
+</header>
+<nav aria-label="Contents"><h2>Contents</h2><ol class="contents"><li><a href="#requirements">Requirements</a></li><li><a href="#availability">Vehicle entry</a></li><li><a href="#allocation">Spot allocation</a></li><li><a href="#checkpoint">Next step</a></li></ol></nav>
+<section id="requirements">
+<h2>1. Requirements and assumptions</h2>
+<p>Confirm these working assumptions with the interviewer:</p>
+<ul><li>Multiple parking floors.</li><li>Cars, bikes and trucks use compatible spots.</li><li>Tickets are issued at entry.</li><li>Fees depend on parking duration.</li><li>Multiple gates may handle simultaneous entry and exit.</li><li>Initially, drivers park in their assigned spot; physical confirmation and sensors are optional future requirements.</li></ul>
+<p class="muted">Open: allocation policy, fee rules, cross-type spot compatibility, payment and failure handling.</p>
+</section>
+<section id="availability">
+<h2>2. Vehicle entry and availability</h2>
+<div class="qa"><p><strong>Interview question:</strong> What should the software do when a vehicle arrives?</p><p><strong>My answer:</strong> Capture the registration number and type. Maintain total and occupied capacity for each vehicle type, and check availability.</p><p><strong>Feedback:</strong> Correct starting point. Counts work for dedicated spots, but cannot identify the precise free spot. Shared spot types require counting compatible available spots.</p></div>
+<p><strong>Available = total − unavailable</strong>, assuming dedicated spaces and counting both allocated and occupied spots as unavailable.</p>
+<p>Example: 10 car spots, 7 unavailable, 3 free. The software must know which specific spots are free, not just the number.</p>
+</section>
+<section id="allocation">
+<h2>3. Spot-level tracking and ticket assignment</h2>
+<div class="qa"><p><strong>Interview question:</strong> How can the software know which exact spots are available?</p><p><strong>My answer:</strong> Give each driver a ticket specifying their parking position. Assume they park at that spot.</p><p><strong>Feedback:</strong> A ticket records an assignment. Before issuing it, choose and claim a compatible free spot so another gate cannot assign it. The ticket cannot independently confirm physical occupancy.</p></div>
+<h3>Worked example — Floor 1</h3>
+<p>Spots C04, C07 and C09 are available. Step through the entry workflow to see how the assignment changes the parking lot.</p>
+<div class="simulation" aria-label="Interactive vehicle entry walkthrough">
+<div class="simhead"><h3>Vehicle entry simulation</h3><span id="counter" class="step">Step 1 / 5</span></div>
+<div class="vehicle"><svg viewBox="0 0 42 30" role="img" aria-label="Car" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l4-8h24l4 8M4 12h34v12H4zM4 17H1m40 0h-3M11 24v3m20-3v3M9 17h5m14 0h5"/></svg><div><strong>DEMO-CAR-01</strong><br><span class="muted">Incoming car · Floor 1</span></div></div>
+<div class="arr" aria-hidden="true">↓</div>
+<div class="slots" id="slots" aria-label="Ten parking spots"></div>
+<div class="summary"><span>Total: <b>10</b></span><span>Unavailable: <b id="unavailable">7</b></span><span>Available: <b id="available">3</b></span></div>
+<div class="explain" aria-live="polite"><strong id="step-title">Capture vehicle details</strong><p id="step-text">The entry gate reads the registration number and vehicle type.</p></div>
+<div class="ticket" id="ticket" hidden><strong>Ticket T001</strong><p>Vehicle: DEMO-CAR-01<br>Assigned spot: C04 · Floor 1</p></div>
+<div class="toolbar"><button id="previous" type="button" disabled>← Previous</button><div class="right"><button id="reset" type="button">Reset</button><button id="next" type="button" class="primary">Next →</button></div></div>
+<noscript><p>JavaScript is disabled. The full static entry flow and example are shown below.</p></noscript>
+</div>
+<h3>Conceptual entry flow</h3>
+<div class="diagram" aria-label="Entry decision diagram">
+<div class="node">Vehicle arrives</div><span aria-hidden="true">↓</span>
+<div class="node">Capture registration and vehicle type</div><span aria-hidden="true">↓</span>
+<div class="node question">Compatible spot available?</div>
+<div class="branch">
+<div class="path"><span class="muted">No ↓</span><div class="node">Reject entry / report full</div></div>
+<div class="path"><span class="muted">Yes ↓</span><div class="node">Select and atomically claim spot</div><span aria-hidden="true">↓</span><div class="node">Issue ticket</div><span aria-hidden="true">↓</span><div class="node">Driver parks at assigned spot</div></div>
+</div></div>
+<h3>State comparison</h3>
+<div class="scroll" tabindex="0" aria-label="Before and after state table"><table><thead><tr><th scope="col">State</th><th scope="col">Before</th><th scope="col">After</th></tr></thead><tbody><tr><th scope="row">C04</th><td>Free</td><td>Allocated / unavailable</td></tr><tr><th scope="row">Free spots</th><td>C04, C07, C09</td><td>C07, C09</td></tr><tr><th scope="row">Free count</th><td>3</td><td>2</td></tr><tr><th scope="row">Ticket</th><td>None</td><td>T001 links vehicle to C04</td></tr></tbody></table></div>
+<p class="callout"><strong>Design invariant:</strong> At most one active assignment per spot. Claiming a spot must be atomic with respect to competing allocations. Ticket-creation failures and rollback are not designed yet. For the first version, allocated means unavailable; actual parking can be treated as a separate state if confirmation becomes a requirement.</p>
+</section>
+<section id="checkpoint">
+<h2>4. Current checkpoint / next question</h2>
+<p>Next, translate the workflow into object-oriented responsibilities: explain how Vehicle, ParkingSpot and ParkingTicket relate with a short visual example, then discuss the data and behavior of each. The learner has not answered the class modeling question yet.</p>
+<h3>Open questions</h3>
+<ul><li>Which fields and methods should each entity own?</li><li>How should the available spots be stored and selected efficiently?</li><li>How does vehicle exit work?</li><li>How do fees, tickets, payments and failures fit together?</li><li>How do simultaneous arrivals avoid double assignment?</li></ul>
+<h3>Remaining roadmap</h3><p>Requirements → entities and responsibilities → UML/class relationships → entry/exit → allocation → ticketing/fees → design patterns as needed → concurrency and failures → extensibility and tests → interview-ready recap.</p>
+<p class="muted">No final Python implementation has been developed or tested yet.</p>
+</section>
+<footer>Practice question from the user-provided <a href="https://medium.com/@dhruvtechbytes/service-based-to-product-based-switch-roadmap-complete-step-by-step-plan-java-based-b57fe277e2a0">roadmap</a> (not independently verified as a source of solution details). This page is a conceptual learning walkthrough.</footer>
+</main>
+<script>
+"use strict";
+const steps=[
+ {title:"Capture vehicle details",text:"The entry gate reads the registration number and vehicle type."},
+ {title:"Find compatible free spots",text:"The system checks car-compatible spots. C04, C07 and C09 are free."},
+ {title:"Claim C04",text:"Select C04 and mark it unavailable as part of an atomic allocation. C07 and C09 remain free."},
+ {title:"Issue the ticket",text:"Ticket T001 binds the car to C04. The ticket records the allocation, not physical occupancy."},
+ {title:"Driver parks",text:"The car parks at C04 under our assumption that drivers follow their assigned spot."}
+];
+const free=new Set([4,7,9]);let index=0;
+const $=id=>document.getElementById(id);
+function setTheme(theme){
+ document.documentElement.dataset.theme=theme;
+ const label=theme==="dark"?"Switch to light mode":"Switch to dark mode";
+ $("theme-toggle").setAttribute("aria-label",label);
+ $("theme-toggle").title=label;
+}
+$("theme-toggle").addEventListener("click",()=>setTheme(document.documentElement.dataset.theme==="dark"?"light":"dark"));
+setTheme("dark");
+function render(){
+ $("counter").textContent="Step "+(index+1)+" / "+steps.length;
+ $("step-title").textContent=steps[index].title;$("step-text").textContent=steps[index].text;
+ $("slots").replaceChildren();
+ for(let i=1;i<=10;i++){
+  const claimed=i===4&&index>=2;
+  const state=claimed?(index===4?"Parked":"Allocated"):free.has(i)?"Free":"Occupied";
+  const box=document.createElement("div");box.className="slot "+(claimed?"assigned":free.has(i)?"free":"occupied");
+  const id=document.createElement("div");id.className="id";id.textContent="C"+String(i).padStart(2,"0");
+  const symbol=document.createElement("div");symbol.className="symbol";symbol.setAttribute("aria-hidden","true");symbol.textContent=state==="Free"?"P":state==="Allocated"?"●":"▣";
+  const label=document.createElement("small");label.textContent=state;box.append(id,symbol,label);$("slots").append(box);
+ }
+ $("unavailable").textContent=index>=2?"8":"7";$("available").textContent=index>=2?"2":"3";
+ $("ticket").hidden=index<3;$("previous").disabled=index===0;$("next").disabled=index===steps.length-1;
+}
+$("previous").addEventListener("click",()=>{index=Math.max(0,index-1);render()});
+$("next").addEventListener("click",()=>{index=Math.min(steps.length-1,index+1);render()});
+$("reset").addEventListener("click",()=>{index=0;render()});
+render();
+</script>
+</body>
+</html>
